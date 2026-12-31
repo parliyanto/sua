@@ -9,7 +9,7 @@
 
 Sua (dari kata *bersua*) adalah aplikasi rapat video berbasis web. Buat meeting, bagikan linknya, dan semua orang bergabung dari browser. Tanpa akun dan tanpa instal aplikasi.
 
-**Situs:** https://ruang-temu-xi.vercel.app
+**Situs:** https://sua-meet.vercel.app
 
 ![Meeting dengan lima peserta dan panel chat](docs/meeting.png)
 
