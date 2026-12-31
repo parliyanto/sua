@@ -1,3 +1,5 @@
+import "@fontsource-variable/gabarito/wght.css";
+import "@fontsource-variable/figtree/wght.css";
 import { home } from "./home";
 
 const app = document.getElementById("app")!;
@@ -13,6 +15,7 @@ async function route() {
   cleanup = undefined;
   app.replaceChildren();
   const code = location.pathname.match(/^\/m\/([a-z-]+)\/?$/)?.[1];
+  document.body.className = code ? "dark" : "sunny";
   if (!code) return home(app);
   // Mesin video hanya diunduh saat membuka meeting, supaya halaman depan ringan
   const { meetingPage } = await import("./prejoin");

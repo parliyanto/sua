@@ -3,7 +3,7 @@ import {
   type Participant, type RemoteTrack, type TrackPublication,
 } from "livekit-client";
 import { api, type Admission, type Meeting } from "./api";
-import { busy, copyLink, h, icon, initials, toast, type Icon } from "./dom";
+import { busy, copyLink, h, icon, initials, tint, toast, type Icon } from "./dom";
 import type { Media } from "./prejoin";
 
 interface Options { meeting: Meeting; isHost: boolean; media: Media }
@@ -50,7 +50,7 @@ export function startRoom(root: HTMLElement, a: Admission, opt: Options, exit: E
     return b;
   };
   function setCtl(b: HTMLButtonElement, name: Icon, label: string, aria: string) {
-    b.replaceChildren(icon(name), h("span", {}, label));
+    b.replaceChildren(h("i", {}, icon(name)), h("span", {}, label));
     b.setAttribute("aria-label", aria);
   }
   const deviceFail = (what: string) => (e: Error) => {
@@ -66,13 +66,21 @@ export function startRoom(root: HTMLElement, a: Admission, opt: Options, exit: E
   const chatBtn = ctl("chat", "Chat", () => toggle("chat"));
   const leaveBtn = ctl("leave", "Keluar", () => void leave(), "danger");
 
+  const copy = () => copyLink(meeting.code);
+  const clock = h("time", {});
+  const tick = () => { clock.textContent = new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }); };
+  tick();
+  const clockTimer = window.setInterval(tick, 5000);
+  const invite = h("div", { class: "invite", hidden: true },
+    h("div", { class: "grow" }, h("strong", {}, "Baru Anda di sini"), h("p", {}, "Kirim link ini supaya yang lain bisa bergabung."), h("code", {}, `${location.host}/m/${meeting.code}`)),
+    h("button", { class: "btn", onclick: copy }, icon("link"), "Salin link undangan"));
+
   root.append(
-    h("header", { class: "roombar" },
-      h("strong", {}, meeting.title),
-      h("button", { class: "textlink", onclick: () => copyLink(meeting.code) }, icon("link"), "Salin link")),
-    banner,
-    h("div", { class: "body" }, h("div", { class: "videos" }, stage, grid, soundBtn), side),
-    h("nav", { class: "controls", "aria-label": "Kontrol meeting" }, micBtn, camBtn, shareBtn, peopleBtn, chatBtn, leaveBtn),
+    h("header", { class: "roominfo" }, clock, h("strong", {}, meeting.title),
+      h("button", { class: "iconbtn", title: "Salin link", "aria-label": "Salin link", onclick: copy }, icon("link"))),
+    h("div", { class: "body" }, h("div", { class: "videos" }, banner, stage, grid, invite, soundBtn), side),
+    h("nav", { class: "controls", "aria-label": "Kontrol meeting" }, micBtn, camBtn, shareBtn, leaveBtn),
+    h("div", { class: "tools" }, peopleBtn, chatBtn),
     audio,
   );
 
@@ -142,6 +150,7 @@ export function startRoom(root: HTMLElement, a: Admission, opt: Options, exit: E
           small("Tolak", () => decide(w.id, false), "", `Tolak ${w.name}`))))),
       h("section", {}, h("h3", {}, `Di meeting (${all.length})`),
         h("ul", {}, ...all.map((p) => h("li", {},
+          h("span", { class: `dot ${tint(p.identity)}`, "aria-hidden": "true" }, initials(nameOf(p))),
           h("span", { class: "grow" }, nameOf(p), p === me ? " (Anda)" : "", roleOf(p) === "host" ? h("em", {}, "Host") : ""),
           h("span", { class: p.isMicrophoneEnabled ? "state" : "state off", title: p.isMicrophoneEnabled ? "Mikrofon menyala" : "Mikrofon mati" }, icon(p.isMicrophoneEnabled ? "mic" : "micOff")),
           isHost && p !== me && p.isMicrophoneEnabled && small("Bisukan", () => api(`${base}/mute`, { identity: p.identity }), "", `Bisukan ${nameOf(p)}`),
@@ -209,6 +218,7 @@ export function startRoom(root: HTMLElement, a: Admission, opt: Options, exit: E
     t.video.hidden = !track;
     t.avatar.hidden = !!track;
     t.avatar.textContent = initials(nameOf(p));
+    if (!screen) t.el.classList.add(tint(p.identity));
     t.video.classList.toggle("mirror", p === me && !screen);
     t.name.textContent = screen ? `Layar ${p === me ? "Anda" : nameOf(p)}` : p === me ? `${nameOf(p)} (Anda)` : nameOf(p);
     t.mic.replaceChildren(...(!screen && !p.isMicrophoneEnabled ? [icon("micOff")] : []));
@@ -242,6 +252,7 @@ export function startRoom(root: HTMLElement, a: Admission, opt: Options, exit: E
     }
     stage.hidden = !stage.childElementCount;
     root.classList.toggle("sharing", !stage.hidden);
+    invite.hidden = room.remoteParticipants.size > 0 || !stage.hidden || waiting.length > 0;
     layout();
 
     const mic = me.isMicrophoneEnabled, cam = me.isCameraEnabled, share = me.isScreenShareEnabled;
@@ -318,6 +329,7 @@ export function startRoom(root: HTMLElement, a: Admission, opt: Options, exit: E
     if (closed) return;
     closed = true;
     clearTimeout(pollTimer);
+    clearInterval(clockTimer);
     resize.disconnect();
     void room.disconnect();
   }

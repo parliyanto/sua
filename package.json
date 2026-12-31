@@ -9,7 +9,10 @@
     "test": "cargo test --lib"
   },
   "dependencies": {
-    "livekit-client": "^2.26.3"
+    "@fontsource-variable/figtree": "^6.0.1",
+    "@fontsource-variable/gabarito": "^6.0.1",
+    "livekit-client": "^2.26.3",
+    "lucide-static": "^1.98.0"
   },
   "devDependencies": {
     "@electric-sql/pglite": "^0.6.4",

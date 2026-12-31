@@ -1,13 +1,13 @@
-<p align="center"><img src="docs/banner.svg" alt="Ruang Temu: rapat video, cukup dari browser" width="100%"></p>
+<p align="center"><img src="docs/banner.svg" alt="Sua: kirim link, langsung bersua" width="100%"></p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/API-Rust%20%2B%20Axum-b7410e?logo=rust&logoColor=white" alt="API: Rust dan Axum">
   <img src="https://img.shields.io/badge/Web-TypeScript%20%2B%20Vite-3178c6?logo=typescript&logoColor=white" alt="Web: TypeScript dan Vite">
-  <img src="https://img.shields.io/badge/Video-LiveKit-0f6e5c" alt="Video: LiveKit">
+  <img src="https://img.shields.io/badge/Video-LiveKit-ff5d47" alt="Video: LiveKit">
   <img src="https://img.shields.io/badge/Deploy-Vercel-000?logo=vercel" alt="Deploy: Vercel">
 </p>
 
-Ruang Temu adalah aplikasi rapat video berbasis web. Buat meeting, bagikan linknya, dan semua orang bergabung dari browser. Tanpa akun dan tanpa instal aplikasi.
+Sua (dari kata *bersua*) adalah aplikasi rapat video berbasis web. Buat meeting, bagikan linknya, dan semua orang bergabung dari browser. Tanpa akun dan tanpa instal aplikasi.
 
 **Situs:** https://ruang-temu-xi.vercel.app
 

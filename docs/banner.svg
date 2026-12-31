@@ -1,22 +1,62 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" role="img" aria-label="Ruang Temu: rapat video, cukup dari browser">
-  <rect width="1280" height="360" rx="20" fill="#0f6e5c"/>
-  <g transform="translate(80 104)">
-    <rect width="72" height="72" rx="18" fill="#fff"/>
-    <rect x="14" y="22" width="29" height="28" rx="7" fill="#0f6e5c"/>
-    <path d="M47 32.500 59 24v24l-12-8.500z" fill="#0f6e5c"/>
-    <g fill="#fff" font-family="'Segoe UI',system-ui,-apple-system,Roboto,sans-serif">
-      <text x="94" y="56" font-size="60" font-weight="700">Ruang Temu</text>
-      <text x="0" y="130" font-size="28" fill="#d5efe7">Rapat video, cukup dari browser.</text>
-      <text x="0" y="168" font-size="28" fill="#d5efe7">Bagikan link, tamu langsung gabung.</text>
-    </g>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 420" role="img" aria-label="Sua: kirim link, langsung bersua">
+<rect width="1280" height="420" rx="28" fill="#ffc933"/>
+<g transform="translate(80 84) scale(1.500)"><rect width="48" height="48" rx="13" fill="#1b1a2e"/><circle cx="18.500" cy="24" r="11" fill="#ff5d47"/><circle cx="29.500" cy="24" r="11" fill="#5b8cff"/><path d="M24 14.480a11 11 0 0 1 0 19.040 11 11 0 0 1 0-19.040z" fill="#ffc933"/></g>
+<g fill="#1b1a2e" font-family="Gabarito,Figtree,'Segoe UI',system-ui,-apple-system,Roboto,sans-serif">
+<text x="172" y="140" font-size="58" font-weight="700">Sua</text>
+<text x="78" y="240" font-size="62" font-weight="700" letter-spacing="-1">Kirim link,</text>
+<text x="78" y="306" font-size="62" font-weight="700" letter-spacing="-1">langsung bersua.</text>
+<text x="80" y="354" font-size="24">Rapat video dari browser, tanpa akun.</text></g>
+<g transform="translate(790 20) scale(.704)">
+  <defs>
+    <clipPath id="a"><rect width="300" height="220" rx="28"/></clipPath>
+    <clipPath id="b"><rect width="230" height="220" rx="28"/></clipPath>
+    <clipPath id="c"><rect width="230" height="200" rx="28"/></clipPath>
+    <clipPath id="d"><rect width="300" height="200" rx="28"/></clipPath>
+  </defs>
+  <rect x="8" y="8" width="584" height="524" rx="44" fill="#1b1a2e"/>
+  <!-- Sanggul -->
+  <g transform="translate(28 28)" clip-path="url(#a)">
+    <rect width="300" height="220" fill="#ff5d47"/>
+    <circle cx="150" cy="36" r="24" fill="#1b1a2e"/>
+    <path d="M94 112a56 60 0 0 1 112 0v20H94z" fill="#1b1a2e"/>
+    <path d="M58 240c0-46 36-70 92-70s92 24 92 70z" fill="#ffc933"/>
+    <rect x="132" y="140" width="36" height="46" rx="18" fill="#c98258"/>
+    <rect x="106" y="70" width="88" height="96" rx="44" fill="#e09a6c"/>
+    <path d="M104 104c6-34 30-40 48-40 22 0 40 14 44 40-34 2-56-8-62-20-4 12-16 19-30 20z" fill="#1b1a2e"/>
+    <circle cx="132" cy="120" r="5" fill="#1b1a2e"/><circle cx="168" cy="120" r="5" fill="#1b1a2e"/>
+    <path d="M134 138c6 14 26 14 32 0z" fill="#fff"/>
   </g>
-  <g transform="translate(790 62)" font-family="'Segoe UI',system-ui,-apple-system,Roboto,sans-serif" font-size="30" font-weight="600" text-anchor="middle" fill="#e8eeeb">
-    <rect width="410" height="236" rx="16" fill="#101614"/>
-    <rect x="14" y="14" width="185" height="100" rx="10" fill="#1f2926"/>
-    <rect x="211" y="14" width="185" height="100" rx="10" fill="#1f2926" stroke="#4cc2a5" stroke-width="4"/>
-    <rect x="14" y="124" width="185" height="98" rx="10" fill="#1f2926"/>
-    <rect x="211" y="124" width="185" height="98" rx="10" fill="#1f2926"/>
-    <g fill="#35564c"><circle cx="106" cy="64" r="32"/><circle cx="303" cy="64" r="32"/><circle cx="106" cy="173" r="32"/><circle cx="303" cy="173" r="32"/></g>
-    <text x="106" y="75">SD</text><text x="303" y="75">BS</text><text x="106" y="184">RP</text><text x="303" y="184">AW</text>
+  <!-- Kacamata -->
+  <g transform="translate(342 28)" clip-path="url(#b)">
+    <rect width="230" height="220" fill="#5b8cff"/>
+    <path d="M27 240c0-46 34-70 88-70s88 24 88 70z" fill="#fff"/>
+    <rect x="97" y="140" width="36" height="46" rx="18" fill="#a9683f"/>
+    <rect x="71" y="66" width="88" height="100" rx="42" fill="#c07d50"/>
+    <path d="M68 98c-4-40 22-54 50-54 30 0 48 20 44 54l-10-16H80z" fill="#2c1d18"/>
+    <g fill="none" stroke="#1b1a2e" stroke-width="5"><circle cx="96" cy="114" r="15"/><circle cx="134" cy="114" r="15"/><path d="M111 112h8"/></g>
+    <circle cx="96" cy="115" r="4.500" fill="#1b1a2e"/><circle cx="134" cy="115" r="4.500" fill="#1b1a2e"/>
+    <path d="M102 143c7 8 19 8 26 0" fill="none" stroke="#1b1a2e" stroke-width="5" stroke-linecap="round"/>
   </g>
-</svg>
+  <!-- Kerudung -->
+  <g transform="translate(28 262)" clip-path="url(#c)">
+    <rect width="230" height="200" fill="#ffc933"/>
+    <path d="M22 220c0-50 40-66 93-66s93 16 93 66z" fill="#1b1a2e"/>
+    <path d="M115 26c-44 0-62 34-60 74 2 44-14 60-8 78 30 20 106 20 136 0 6-18-10-34-8-78 2-40-16-74-60-74z" fill="#17946f"/>
+    <rect x="77" y="54" width="76" height="86" rx="38" fill="#e9ab80"/>
+    <circle cx="100" cy="96" r="5" fill="#1b1a2e"/><circle cx="130" cy="96" r="5" fill="#1b1a2e"/>
+    <path d="M102 114c6 9 20 9 26 0" fill="none" stroke="#1b1a2e" stroke-width="5" stroke-linecap="round"/>
+  </g>
+  <!-- Topi -->
+  <g transform="translate(272 262)" clip-path="url(#d)">
+    <rect width="300" height="200" fill="#b7e4cf"/>
+    <path d="M56 220c0-46 38-66 94-66s94 20 94 66z" fill="#ff5d47"/>
+    <rect x="132" y="126" width="36" height="46" rx="18" fill="#d99368"/>
+    <rect x="106" y="54" width="88" height="98" rx="42" fill="#f0b48c"/>
+    <path d="M100 82c0-40 24-56 50-56s50 16 50 56z" fill="#5b8cff"/><rect x="140" y="72" width="92" height="15" rx="7.500" fill="#3f6fe0"/>
+    <circle cx="134" cy="106" r="5" fill="#1b1a2e"/><circle cx="170" cy="106" r="5" fill="#1b1a2e"/>
+    <path d="M136 122c6 15 26 15 32 0z" fill="#fff"/>
+  </g>
+  <rect x="272" y="262" width="300" height="200" rx="28" fill="none" stroke="#ffc933" stroke-width="8"/>
+  <!-- Kontrol -->
+  <g><rect x="196" y="478" width="208" height="38" rx="19" fill="#34324f"/><circle cx="222" cy="497" r="11" fill="#fff"/><circle cx="260" cy="497" r="11" fill="#fff"/><circle cx="298" cy="497" r="11" fill="#fff"/><rect x="330" y="484" width="62" height="26" rx="13" fill="#ff5d47"/></g>
+</g></svg>

@@ -1,5 +1,6 @@
 import { createLocalAudioTrack, createLocalVideoTrack, type LocalTrack } from "livekit-client";
 import { api, ApiError, type Admission, type JoinResult, type Meeting } from "./api";
+import { BRAND } from "./brand";
 import { busy, copyLink, h, icon, toast } from "./dom";
 import { brand, field } from "./home";
 import { go } from "./main";
@@ -55,7 +56,7 @@ export function meetingPage(root: HTMLElement, code: string): () => void {
   }
 
   function prejoin(info: Info) {
-    document.title = `${info.meeting.title} · Ruang Temu`;
+    document.title = `${info.meeting.title} · ${BRAND}`;
     const media: Media = { mic: true, cam: true };
     const tracks: { mic?: LocalTrack; cam?: LocalTrack } = {};
     let closed = false;

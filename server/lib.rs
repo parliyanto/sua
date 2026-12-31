@@ -1,4 +1,4 @@
-//! API Ruang Temu: meeting, ruang tunggu, dan izin masuk LiveKit.
+//! API aplikasi rapat video: meeting, ruang tunggu, dan izin masuk LiveKit.
 //! Video dan audio tidak pernah lewat sini; browser terhubung langsung ke LiveKit.
 mod host;
 mod livekit;

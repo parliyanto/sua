@@ -1,9 +1,10 @@
+import { BRAND } from "./brand";
 import { api, type Meeting } from "./api";
 import { busy, copyLink, h, icon } from "./dom";
 import { go } from "./main";
 
 export function brand() {
-  return h("a", { class: "brand", href: "/" }, h("img", { src: "/icon.svg", alt: "", width: 28, height: 28 }), "Ruang Temu");
+  return h("a", { class: "brand", href: "/" }, h("img", { src: "/icon.svg", alt: "", width: 40, height: 40 }), BRAND);
 }
 
 export function field(label: string, props: Record<string, unknown>) {
@@ -12,8 +13,7 @@ export function field(label: string, props: Record<string, unknown>) {
 }
 
 export async function home(root: HTMLElement) {
-  document.title = "Ruang Temu";
-  const side = newMeeting();
+  document.title = `${BRAND}: rapat video lewat browser`;
   const list = h("section", { class: "list" });
 
   const code = field("Kode atau link meeting", {
@@ -35,7 +35,7 @@ export async function home(root: HTMLElement) {
       },
     },
     code.el,
-    h("button", { class: "btn" }, "Gabung"),
+    h("button", { class: "btn quiet" }, "Gabung"),
   );
   code.input.addEventListener("input", () => code.input.setCustomValidity(""));
 
@@ -47,11 +47,11 @@ export async function home(root: HTMLElement) {
       h(
         "div",
         { class: "intro" },
-        h("h1", {}, "Rapat video, cukup dari browser"),
-        h("p", {}, "Buat meeting, kirim linknya, dan semua orang bisa langsung gabung. Tanpa akun, tanpa instal aplikasi."),
-        joinForm,
+        h("h1", {}, "Kirim link, langsung bersua."),
+        h("p", {}, "Rapat, kelas, atau kangen-kangenan lewat video. Tanpa akun, tanpa instal aplikasi."),
+        h("div", { class: "card" }, newMeeting(), joinForm),
       ),
-      side,
+      h("img", { class: "hero", src: "/hero.svg", alt: "", width: 600, height: 540 }),
       list,
     ),
   );
@@ -71,7 +71,7 @@ export async function home(root: HTMLElement) {
           {},
           h("div", { class: "grow" }, h("strong", {}, m.title), h("small", {}, `${m.code} · dibuat ${date.format(m.created_at * 1000)}`)),
           h("button", { class: "btn quiet", onclick: () => copyLink(m.code), "aria-label": `Salin link ${m.title}` }, icon("link"), "Salin link"),
-          h("button", { class: "btn quiet", onclick: () => go(`/m/${m.code}`), "aria-label": `Buka ${m.title}` }, "Buka"),
+          h("button", { class: "btn", onclick: () => go(`/m/${m.code}`), "aria-label": `Buka ${m.title}` }, "Buka", icon("arrow")),
         ),
       ),
     ),
@@ -79,27 +79,23 @@ export async function home(root: HTMLElement) {
 }
 
 function newMeeting() {
-  const title = field("Judul (opsional)", { maxLength: 100, placeholder: "Meeting" });
+  const title = field("Judul meeting (opsional)", { maxLength: 100, placeholder: "Misalnya: Rapat Senin" });
   const waiting = h("input", { type: "checkbox", checked: true });
-  const submit = h("button", { class: "btn" }, "Buat meeting");
+  const submit = h("button", { class: "btn" }, icon("plus"), "Buat meeting");
   return h(
-    "section",
-    { class: "card" },
-    h("h2", {}, "Meeting baru"),
-    h(
-      "form",
-      {
-        onsubmit: (e: Event) => {
-          e.preventDefault();
-          void busy(submit, async () => {
-            const m = await api<{ code: string }>("/meetings", { title: title.input.value, waiting_room: waiting.checked });
-            go(`/m/${m.code}`);
-          });
-        },
+    "form",
+    {
+      class: "new",
+      onsubmit: (e: Event) => {
+        e.preventDefault();
+        void busy(submit, async () => {
+          const m = await api<{ code: string }>("/meetings", { title: title.input.value, waiting_room: waiting.checked });
+          go(`/m/${m.code}`);
+        });
       },
-      title.el,
-      h("label", { class: "check" }, waiting, "Tamu menunggu sampai saya izinkan masuk"),
-      submit,
-    ),
+    },
+    title.el,
+    submit,
+    h("label", { class: "check" }, waiting, "Tamu menunggu sampai saya izinkan masuk"),
   );
 }
