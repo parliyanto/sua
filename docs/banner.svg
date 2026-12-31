@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 360" role="img" aria-label="Ruang Temu: rapat video, cukup dari browser">
+  <rect width="1280" height="360" rx="20" fill="#0f6e5c"/>
+  <g transform="translate(80 104)">
+    <rect width="72" height="72" rx="18" fill="#fff"/>
+    <rect x="14" y="22" width="29" height="28" rx="7" fill="#0f6e5c"/>
+    <path d="M47 32.500 59 24v24l-12-8.500z" fill="#0f6e5c"/>
+    <g fill="#fff" font-family="'Segoe UI',system-ui,-apple-system,Roboto,sans-serif">
+      <text x="94" y="56" font-size="60" font-weight="700">Ruang Temu</text>
+      <text x="0" y="130" font-size="28" fill="#d5efe7">Rapat video, cukup dari browser.</text>
+      <text x="0" y="168" font-size="28" fill="#d5efe7">Bagikan link, tamu langsung gabung.</text>
+    </g>
+  </g>
+  <g transform="translate(790 62)" font-family="'Segoe UI',system-ui,-apple-system,Roboto,sans-serif" font-size="30" font-weight="600" text-anchor="middle" fill="#e8eeeb">
+    <rect width="410" height="236" rx="16" fill="#101614"/>
+    <rect x="14" y="14" width="185" height="100" rx="10" fill="#1f2926"/>
+    <rect x="211" y="14" width="185" height="100" rx="10" fill="#1f2926" stroke="#4cc2a5" stroke-width="4"/>
+    <rect x="14" y="124" width="185" height="98" rx="10" fill="#1f2926"/>
+    <rect x="211" y="124" width="185" height="98" rx="10" fill="#1f2926"/>
+    <g fill="#35564c"><circle cx="106" cy="64" r="32"/><circle cx="303" cy="64" r="32"/><circle cx="106" cy="173" r="32"/><circle cx="303" cy="173" r="32"/></g>
+    <text x="106" y="75">SD</text><text x="303" y="75">BS</text><text x="106" y="184">RP</text><text x="303" y="184">AW</text>
+  </g>
+</svg>

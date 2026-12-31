@@ -1,0 +1,9 @@
+node_modules
+dist
+target
+.local
+.env
+.env.*
+!.env.example
+.vercel
+.cargo
