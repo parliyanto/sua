@@ -19,7 +19,6 @@ name = "local"
 path = "server/local.rs"
 
 [dependencies]
-argon2 = "0.5"
 axum = "0.8"
 base64 = "0.22"
 getrandom = "0.3"
@@ -38,9 +37,3 @@ codegen-units = 1
 lto = "fat"
 opt-level = 3
 strip = true
-
-# Dependensi dioptimalkan juga saat dev, supaya hashing password tidak lambat
-[profile.dev.package.argon2]
-opt-level = 3
-[profile.dev.package.blake2]
-opt-level = 3

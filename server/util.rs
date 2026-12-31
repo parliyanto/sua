@@ -1,7 +1,3 @@
-use argon2::{
-    Argon2, PasswordHash, PasswordHasher, PasswordVerifier,
-    password_hash::SaltString,
-};
 use axum::{
     Json,
     http::StatusCode,
@@ -81,33 +77,6 @@ pub fn jwt(claims: &Value, key: &str) -> String {
     format!("{head}.{body}.{sig}")
 }
 
-pub async fn hash_password(password: String) -> Res<String> {
-    tokio::task::spawn_blocking(move || {
-        let salt = SaltString::encode_b64(&random::<16>()).ok()?;
-        let hash = Argon2::default().hash_password(password.as_bytes(), &salt).ok()?;
-        Some(hash.to_string())
-    })
-    .await
-    .ok()
-    .flatten()
-    .ok_or_else(|| ApiError(StatusCode::INTERNAL_SERVER_ERROR, "Gagal memproses password.".into()))
-}
-
-/// `hash` None berarti akun tidak ada. Hash tetap dihitung supaya lama respons
-/// tidak membocorkan email mana yang terdaftar.
-pub async fn verify_password(password: String, hash: Option<String>) -> bool {
-    let Some(hash) = hash else {
-        let _ = hash_password(password).await;
-        return false;
-    };
-    tokio::task::spawn_blocking(move || {
-        PasswordHash::new(&hash)
-            .is_ok_and(|h| Argon2::default().verify_password(password.as_bytes(), &h).is_ok())
-    })
-    .await
-    .unwrap_or(false)
-}
-
 /// Rapikan teks isian pengguna; None kalau kosong atau terlalu panjang.
 pub fn clean(s: &str, max: usize) -> Option<String> {
     let s: String = s.chars().filter(|c| !c.is_control()).collect();
@@ -143,13 +112,5 @@ mod tests {
         assert_eq!(clean("  Budi\n ", 10).as_deref(), Some("Budi"));
         assert_eq!(clean("   ", 10), None);
         assert_eq!(clean("abcdef", 5), None);
-    }
-
-    #[tokio::test]
-    async fn passwords_round_trip() {
-        let h = hash_password("rahasia123".into()).await.ok().unwrap();
-        assert!(verify_password("rahasia123".into(), Some(h.clone())).await);
-        assert!(!verify_password("salah".into(), Some(h)).await);
-        assert!(!verify_password("rahasia123".into(), None).await);
     }
 }

@@ -1,12 +1,13 @@
 use axum::{
     Json,
     extract::{Path, State},
-    http::{HeaderMap, StatusCode},
+    http::{HeaderMap, StatusCode, header},
+    response::{AppendHeaders, IntoResponse},
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
 
-use crate::{App, auth, client_ip, rate_limit, util::*};
+use crate::{App, client_ip, host, rate_limit, util::*};
 
 const MAX_PARTICIPANTS: u32 = 30;
 
@@ -14,7 +15,7 @@ const MAX_PARTICIPANTS: u32 = 30;
 pub struct Meeting {
     code: String,
     #[serde(skip)]
-    host_id: String,
+    host_hash: String,
     title: String,
     waiting_room: bool,
     locked: bool,
@@ -22,7 +23,13 @@ pub struct Meeting {
     created_at: i64,
 }
 
-const SELECT: &str = "select code, host_id, title, waiting_room, locked,
+impl Meeting {
+    fn is_host(&self, h: &HeaderMap) -> bool {
+        host::hash(h).is_some_and(|k| k == self.host_hash)
+    }
+}
+
+const SELECT: &str = "select code, host_hash, title, waiting_room, locked,
     ended_at is not null as ended, extract(epoch from created_at)::bigint as created_at
     from meetings";
 
@@ -44,20 +51,19 @@ async fn find_open(app: &App, code: &str) -> Res<Meeting> {
 
 /// Semua aksi host lewat sini. Peserta tidak pernah memegang izin admin LiveKit.
 async fn find_as_host(app: &App, h: &HeaderMap, code: &str) -> Res<Meeting> {
-    let user = auth::require(app, h).await?;
     let m = find(app, code).await?;
-    if m.host_id != user.id {
+    if !m.is_host(h) {
         return fail(StatusCode::FORBIDDEN, "Hanya host yang bisa melakukan ini.");
     }
     Ok(m)
 }
 
 pub async fn list(State(app): State<App>, h: HeaderMap) -> Res<Json<Vec<Meeting>>> {
-    let user = auth::require(&app, &h).await?;
+    let Some(me) = host::hash(&h) else { return Ok(Json(vec![])) };
     let rows = sqlx::query_as(&format!(
-        "{SELECT} where host_id = $1 and ended_at is null order by meetings.created_at desc limit 20"
+        "{SELECT} where host_hash = $1 and ended_at is null order by meetings.created_at desc limit 20"
     ))
-    .bind(user.id)
+    .bind(me)
     .fetch_all(&app.db)
     .await?;
     Ok(Json(rows))
@@ -69,37 +75,37 @@ pub struct Create {
     waiting_room: bool,
 }
 
-pub async fn create(State(app): State<App>, h: HeaderMap, Json(b): Json<Create>) -> Res<Json<Value>> {
-    let user = auth::require(&app, &h).await?;
-    rate_limit(&app.db, format!("create:{}", user.id), 30, 3600.0).await?;
+pub async fn create(State(app): State<App>, h: HeaderMap, Json(b): Json<Create>) -> Res<impl IntoResponse> {
+    rate_limit(&app.db, format!("create:{}", client_ip(&h)), 20, 3600.0).await?;
+    sqlx::query("delete from rate_limits where reset_at < now()").execute(&app.db).await?;
     // Nama tamu tidak disimpan lebih dari seminggu
     sqlx::query("delete from join_requests where created_at < now() - interval '7 days'")
         .execute(&app.db)
         .await?;
     let title = if b.title.trim().is_empty() {
-        format!("Meeting {}", user.name)
+        "Meeting".into()
     } else {
         match clean(&b.title, 100) {
             Some(t) => t,
             None => return fail(StatusCode::BAD_REQUEST, "Judul maksimal 100 karakter."),
         }
     };
+    let key = host::key(&h).map_or_else(secret, str::to_string);
     let code = meeting_code();
-    sqlx::query("insert into meetings (code, host_id, title, waiting_room) values ($1, $2, $3, $4)")
+    sqlx::query("insert into meetings (code, host_hash, title, waiting_room) values ($1, $2, $3, $4)")
         .bind(&code)
-        .bind(user.id)
+        .bind(sha256(&key))
         .bind(title)
         .bind(b.waiting_room)
         .execute(&app.db)
         .await?;
-    Ok(Json(json!({ "code": code })))
+    Ok((AppendHeaders([(header::SET_COOKIE, host::cookie(&app, &key))]), Json(json!({ "code": code }))))
 }
 
 pub async fn info(State(app): State<App>, h: HeaderMap, Path(code): Path<String>) -> Res<Json<Value>> {
     let m = find_open(&app, &code).await?;
-    let user = auth::current(&app, &h).await?;
-    let is_host = user.as_ref().is_some_and(|u| u.id == m.host_id);
-    Ok(Json(json!({ "meeting": m, "is_host": is_host, "name": user.map(|u| u.name) })))
+    let is_host = m.is_host(&h);
+    Ok(Json(json!({ "meeting": m, "is_host": is_host })))
 }
 
 #[derive(Deserialize)]
@@ -160,7 +166,7 @@ pub async fn join(
     let Some(name) = clean(&b.name, 60) else {
         return fail(StatusCode::BAD_REQUEST, "Nama wajib diisi, maksimal 60 karakter.");
     };
-    if auth::current(&app, &h).await?.is_some_and(|u| u.id == m.host_id) {
+    if m.is_host(&h) {
         return admit(&app, &code, &format!("h-{}", new_id()), &name, "host").await;
     }
     if m.locked {

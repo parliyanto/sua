@@ -1,25 +1,13 @@
-create table if not exists users (
-  id text primary key,
-  email text not null unique,
-  name text not null,
-  password_hash text not null,
-  created_at timestamptz not null default now()
-);
-create table if not exists sessions (
-  token_hash text primary key,
-  user_id text not null references users(id) on delete cascade,
-  expires_at timestamptz not null
-);
 create table if not exists meetings (
   code text primary key,
-  host_id text not null references users(id) on delete cascade,
+  host_hash text not null,
   title text not null,
   waiting_room boolean not null default true,
   locked boolean not null default false,
   created_at timestamptz not null default now(),
   ended_at timestamptz
 );
-create index if not exists meetings_host on meetings(host_id, created_at desc);
+create index if not exists meetings_host on meetings(host_hash, created_at desc);
 create table if not exists join_requests (
   id text primary key,
   meeting_code text not null references meetings(code) on delete cascade,

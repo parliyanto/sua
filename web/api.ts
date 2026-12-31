@@ -1,4 +1,3 @@
-export interface User { name: string; email: string }
 export interface Meeting {
   code: string; title: string; waiting_room: boolean; locked: boolean; ended: boolean; created_at: number;
 }

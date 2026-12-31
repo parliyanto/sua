@@ -6,7 +6,7 @@ import { go } from "./main";
 import { startRoom } from "./room";
 
 export interface Media { mic: boolean; cam: boolean; micId?: string; camId?: string }
-interface Info { meeting: Meeting; is_host: boolean; name: string | null }
+interface Info { meeting: Meeting; is_host: boolean }
 interface Ticket { request_id: string; secret: string }
 
 const store = {
@@ -124,7 +124,7 @@ export function meetingPage(root: HTMLElement, code: string): () => void {
 
     const name = field("Nama Anda", {
       required: true, maxLength: 60, autocomplete: "name",
-      value: info.name ?? store.get(localStorage, "rt_name") ?? "",
+      value: store.get(localStorage, "rt_name") ?? "",
     });
     const submit = h("button", { class: "btn big" }, info.is_host ? "Mulai meeting" : "Gabung sekarang");
     const page = h("div", {},

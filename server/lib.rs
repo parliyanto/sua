@@ -1,6 +1,6 @@
-//! API Ruang Temu: akun, meeting, ruang tunggu, dan izin masuk LiveKit.
+//! API Ruang Temu: meeting, ruang tunggu, dan izin masuk LiveKit.
 //! Video dan audio tidak pernah lewat sini; browser terhubung langsung ke LiveKit.
-mod auth;
+mod host;
 mod livekit;
 mod meetings;
 mod util;
@@ -27,7 +27,6 @@ use util::{ApiError, Res, fail};
 pub(crate) struct App {
     db: PgPool,
     lk: Arc<livekit::LiveKit>,
-    allow_signup: bool,
     secure_cookie: bool,
     migrated: Arc<OnceCell<()>>,
 }
@@ -67,7 +66,6 @@ fn build(secure_cookie: bool) -> Result<App, String> {
             var("LIVEKIT_API_KEY")?,
             var("LIVEKIT_API_SECRET")?,
         )),
-        allow_signup: var("ALLOW_SIGNUP").map_or(true, |v| v != "false"),
         secure_cookie,
         migrated: Arc::default(),
     })
@@ -85,10 +83,6 @@ pub fn router(secure_cookie: bool) -> Router {
         }
     };
     let api = Router::new()
-        .route("/auth/signup", post(auth::signup))
-        .route("/auth/login", post(auth::login))
-        .route("/auth/logout", post(auth::logout))
-        .route("/me", get(auth::me))
         .route("/meetings", get(meetings::list).post(meetings::create))
         .route("/meetings/{code}", get(meetings::info).patch(meetings::update))
         .route("/meetings/{code}/join", post(meetings::join))

@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/Deploy-Vercel-000?logo=vercel" alt="Deploy: Vercel">
 </p>
 
-Ruang Temu adalah aplikasi rapat video berbasis web. Host membuat meeting dan membagikan link; tamu bergabung dari browser tanpa akun dan tanpa instal aplikasi.
+Ruang Temu adalah aplikasi rapat video berbasis web. Buat meeting, bagikan linknya, dan semua orang bergabung dari browser. Tanpa akun dan tanpa instal aplikasi.
 
 **Situs:** https://ruang-temu-xi.vercel.app
 
@@ -35,7 +35,7 @@ Ruang Temu adalah aplikasi rapat video berbasis web. Host membuat meeting dan me
 
 ```mermaid
 flowchart LR
-  B[Browser peserta] -->|login, ruang tunggu, izin masuk| A[API Rust di Vercel]
+  B[Browser peserta] -->|buat meeting, ruang tunggu, izin masuk| A[API Rust di Vercel]
   A --> D[(PostgreSQL di Neon)]
   A -->|kontrol ruangan| L[LiveKit Cloud]
   B <-->|video, audio, chat| L
@@ -46,7 +46,7 @@ API memeriksa siapa yang boleh masuk, lalu memberi token berumur 10 menit. Video
 | Folder | Isi |
 |---|---|
 | `web/` | Tampilan (TypeScript, tanpa framework) |
-| `server/` | API Rust: akun, meeting, ruang tunggu, LiveKit |
+| `server/` | API Rust: meeting, ruang tunggu, LiveKit |
 | `api/server.rs` | Titik masuk Vercel Functions |
 | `scripts/dev.mjs` | Menjalankan semuanya di laptop |
 
@@ -70,7 +70,6 @@ Untuk mencoba sebagai tamu, buka link meeting di jendela penyamaran (incognito).
 3. **Vercel**: dari folder ini jalankan `npx vercel`, lalu ikuti pertanyaannya.
 4. Di dashboard Vercel, buka *Settings > Environment Variables* dan isi `DATABASE_URL`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`, dan `LIVEKIT_API_SECRET`.
 5. Jalankan `npx vercel --prod`. Tabel database dibuat otomatis.
-6. Buat akun host Anda, lalu isi `ALLOW_SIGNUP` dengan `false` dan deploy ulang. Tanpa ini, siapa pun bisa mendaftar sebagai host dan menghabiskan kuota gratis.
 
 Jangan pernah membagikan isi `.env` atau memasukkannya ke Git.
 
@@ -82,11 +81,12 @@ Paket gratis Vercel hanya untuk pemakaian nonkomersial. Runtime Rust di Vercel m
 
 ## Belum tersedia
 
-Saat ini belum ada reset password, verifikasi email, rekaman, jadwal, dan kebijakan privasi. Siapkan setidaknya reset password dan kebijakan privasi sebelum dibuka untuk umum.
+Saat ini belum ada rekaman, jadwal, dan kebijakan privasi. Siapkan setidaknya kebijakan privasi sebelum dibuka untuk umum.
 
 ## Keamanan
 
-- Password di-hash dengan Argon2; token sesi hanya disimpan sebagai hash.
+- Tidak ada akun. Browser yang membuat meeting menjadi host lewat kunci acak 256-bit di cookie HttpOnly; database hanya menyimpan hash-nya. Kalau cookie dihapus, kontrol host atas meeting itu ikut hilang.
+- Siapa pun yang membuka situs bisa membuat meeting, dibatasi 20 per jam per alamat IP. Pemakaian orang lain ikut mengurangi kuota LiveKit.
 - Rahasia LiveKit hanya ada di server. Semua aksi host diperiksa di API.
 - Nama tamu dihapus setelah 7 hari (saat ada meeting baru dibuat).
 - Video terenkripsi selama pengiriman, tetapi tidak end-to-end.
