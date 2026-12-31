@@ -28,6 +28,8 @@ pub(crate) struct App {
     db: PgPool,
     lk: Arc<livekit::LiveKit>,
     secure_cookie: bool,
+    /// Kalau diisi, hanya orang yang tahu kode ini yang bisa membuat meeting
+    create_code: Option<String>,
     migrated: Arc<OnceCell<()>>,
 }
 
@@ -67,6 +69,7 @@ fn build(secure_cookie: bool) -> Result<App, String> {
             var("LIVEKIT_API_SECRET")?,
         )),
         secure_cookie,
+        create_code: var("CREATE_CODE").ok(),
         migrated: Arc::default(),
     })
 }
@@ -82,6 +85,7 @@ pub fn router(secure_cookie: bool) -> Router {
             });
         }
     };
+    let needs_code = app.create_code.is_some();
     let api = Router::new()
         .route("/meetings", get(meetings::list).post(meetings::create))
         .route("/meetings/{code}", get(meetings::info).patch(meetings::update))
@@ -96,6 +100,7 @@ pub fn router(secure_cookie: bool) -> Router {
         .layer(middleware::from_fn_with_state(app.clone(), prepare))
         // Setelah layer, supaya tetap menjawab walau database bermasalah
         .route("/health", get(|| async { Json(json!({ "ok": true })) }))
+        .route("/config", get(move || async move { Json(json!({ "needs_code": needs_code })) }))
         .with_state(app);
     Router::new().nest("/api", api)
 }

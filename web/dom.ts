@@ -76,6 +76,12 @@ export function initials(name: string) {
   return name.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => [...w][0]).join("").toUpperCase() || "?";
 }
 
+/** Penyimpanan browser yang tidak menggagalkan halaman saat diblokir. */
+export const store = {
+  get: (s: Storage, k: string) => { try { return s.getItem(k); } catch { return null; } },
+  set: (s: Storage, k: string, v: string) => { try { s.setItem(k, v); } catch { /* mode privat */ } },
+};
+
 /** Warna tetap per orang, supaya mudah dikenali di grid. */
 export function tint(id: string) {
   let n = 0;

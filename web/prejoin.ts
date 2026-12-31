@@ -1,7 +1,7 @@
 import { createLocalAudioTrack, createLocalVideoTrack, type LocalTrack } from "livekit-client";
 import { api, ApiError, type Admission, type JoinResult, type Meeting } from "./api";
 import { BRAND } from "./brand";
-import { busy, copyLink, h, icon, toast } from "./dom";
+import { busy, copyLink, h, icon, store, toast } from "./dom";
 import { brand, field } from "./home";
 import { go } from "./main";
 import { startRoom } from "./room";
@@ -9,11 +9,6 @@ import { startRoom } from "./room";
 export interface Media { mic: boolean; cam: boolean; micId?: string; camId?: string }
 interface Info { meeting: Meeting; is_host: boolean }
 interface Ticket { request_id: string; secret: string }
-
-const store = {
-  get: (s: Storage, k: string) => { try { return s.getItem(k); } catch { return null; } },
-  set: (s: Storage, k: string, v: string) => { try { s.setItem(k, v); } catch { /* mode privat */ } },
-};
 
 function mediaError(e: unknown, what: string) {
   const n = (e as Error)?.name;

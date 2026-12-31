@@ -1,6 +1,6 @@
 import { BRAND } from "./brand";
-import { api, type Meeting } from "./api";
-import { busy, copyLink, h, icon } from "./dom";
+import { api, ApiError, type Meeting } from "./api";
+import { busy, copyLink, h, icon, store } from "./dom";
 import { go } from "./main";
 
 export function brand() {
@@ -82,6 +82,13 @@ function newMeeting() {
   const title = field("Judul meeting (opsional)", { maxLength: 100, placeholder: "Misalnya: Rapat Senin" });
   const waiting = h("input", { type: "checkbox", checked: true });
   const submit = h("button", { class: "btn" }, icon("plus"), "Buat meeting");
+  const access = field("Kode akses untuk membuat meeting", { type: "password", maxLength: 100, autocomplete: "off" });
+  access.el.classList.add("wide");
+  const ask = (on: boolean) => { access.el.hidden = !on; access.input.required = on; };
+  // Kode yang pernah berhasil diingat, jadi kolomnya hanya muncul saat dibutuhkan
+  access.input.value = store.get(localStorage, "rt_access") ?? "";
+  ask(false);
+  void api<{ needs_code: boolean }>("/config").then((c) => { if (c.needs_code && !access.input.value) ask(true); }, () => {});
   return h(
     "form",
     {
@@ -89,11 +96,23 @@ function newMeeting() {
       onsubmit: (e: Event) => {
         e.preventDefault();
         void busy(submit, async () => {
-          const m = await api<{ code: string }>("/meetings", { title: title.input.value, waiting_room: waiting.checked });
+          const m = await api<{ code: string }>("/meetings", {
+            title: title.input.value, waiting_room: waiting.checked, access_code: access.input.value,
+          }).catch((e: ApiError) => {
+            if (e.status === 403) {
+              store.set(localStorage, "rt_access", "");
+              access.input.value = "";
+              ask(true);
+              access.input.focus();
+            }
+            throw e;
+          });
+          if (access.input.value) store.set(localStorage, "rt_access", access.input.value);
           go(`/m/${m.code}`);
         });
       },
     },
+    access.el,
     title.el,
     submit,
     h("label", { class: "check" }, waiting, "Tamu menunggu sampai saya izinkan masuk"),

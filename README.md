@@ -69,6 +69,7 @@ Untuk mencoba sebagai tamu, buka link meeting di jendela penyamaran (incognito).
 2. **LiveKit Cloud** (https://cloud.livekit.io): buat proyek, lalu buat API key di *Settings > Keys*.
 3. **Vercel**: dari folder ini jalankan `npx vercel`, lalu ikuti pertanyaannya.
 4. Di dashboard Vercel, buka *Settings > Environment Variables* dan isi `DATABASE_URL`, `LIVEKIT_URL`, `LIVEKIT_API_KEY`, dan `LIVEKIT_API_SECRET`.
+   Sebaiknya isi juga `CREATE_CODE`, supaya tidak semua orang bisa membuat meeting.
 5. Jalankan `npx vercel --prod`. Tabel database dibuat otomatis.
 
 Jangan pernah membagikan isi `.env` atau memasukkannya ke Git.
@@ -86,7 +87,7 @@ Saat ini belum ada rekaman, jadwal, dan kebijakan privasi. Siapkan setidaknya ke
 ## Keamanan
 
 - Tidak ada akun. Browser yang membuat meeting menjadi host lewat kunci acak 256-bit di cookie HttpOnly; database hanya menyimpan hash-nya. Kalau cookie dihapus, kontrol host atas meeting itu ikut hilang.
-- Siapa pun yang membuka situs bisa membuat meeting, dibatasi 20 per jam per alamat IP. Pemakaian orang lain ikut mengurangi kuota LiveKit.
+- Kalau `CREATE_CODE` diisi, membuat meeting perlu kode akses itu; tamu tetap bebas bergabung lewat link. Tanpa kode, siapa pun bisa membuat meeting dan memakai kuota LiveKit Anda. Percobaan dibatasi 20 per jam per alamat IP.
 - Rahasia LiveKit hanya ada di server. Semua aksi host diperiksa di API.
 - Nama tamu dihapus setelah 7 hari (saat ada meeting baru dibuat).
 - Video terenkripsi selama pengiriman, tetapi tidak end-to-end.

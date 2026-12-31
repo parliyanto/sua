@@ -73,10 +73,18 @@ pub async fn list(State(app): State<App>, h: HeaderMap) -> Res<Json<Vec<Meeting>
 pub struct Create {
     title: String,
     waiting_room: bool,
+    access_code: Option<String>,
 }
 
 pub async fn create(State(app): State<App>, h: HeaderMap, Json(b): Json<Create>) -> Res<impl IntoResponse> {
     rate_limit(&app.db, format!("create:{}", client_ip(&h)), 20, 3600.0).await?;
+    // Batas di atas dihitung sebelum pengecekan ini, jadi kode tidak bisa ditebak berulang-ulang
+    if let Some(code) = &app.create_code {
+        let given = b.access_code.as_deref().unwrap_or_default().trim();
+        if sha256(given) != sha256(code) {
+            return fail(StatusCode::FORBIDDEN, "Kode akses salah. Minta kodenya ke pengelola situs.");
+        }
+    }
     sqlx::query("delete from rate_limits where reset_at < now()").execute(&app.db).await?;
     // Nama tamu tidak disimpan lebih dari seminggu
     sqlx::query("delete from join_requests where created_at < now() - interval '7 days'")
