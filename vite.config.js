@@ -13,6 +13,8 @@ const headers = Object.fromEntries(
 );
 
 export default defineConfig({
+  // Font kecil jangan disisipkan sebagai data:, karena diblokir Content-Security-Policy
+  build: { assetsInlineLimit: 0 },
   server: { port: 5173, strictPort: true, proxy, watch: { ignored: ["**/target/**", "**/.local/**"] } },
   preview: { port: 4173, strictPort: true, proxy, headers },
 });
